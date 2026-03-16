@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Pace Calculator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0A0E1A;
+            color: #F0ECE4;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #F0ECE4aa;
+            font-size: 0.85rem;
+            margin-bottom: 32px;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: #111627;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #1a2035;
+        }
+
+        .input-label {
+            font-size: 0.85rem;
+            color: #F0ECE4aa;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .km-input {
+            flex: 1;
+            background: #0A0E1A;
+            border: 2px solid #1a2035;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #F0ECE4;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        .km-input:focus {
+            border-color: #BFD64B;
+        }
+
+        .km-input::placeholder {
+            color: #F0ECE444;
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+        .km-unit {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #F0ECE4aa;
+        }
+
+        .btn-calc {
+            width: 100%;
+            background: #BFD64B;
+            color: #0A0E1A;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: opacity 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calc:hover { opacity: 0.9; }
+        .btn-calc:active { transform: scale(0.98); }
+
+        /* Results */
+        .results {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .results.show { display: block; }
+
+        .result-card {
+            background: #111627;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 12px;
+            border: 1px solid #1a2035;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-type {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .result-type.easy { color: #4ade80; }
+        .result-type.tempo { color: #facc15; }
+        .result-type.interval { color: #f87171; }
+
+        .result-desc {
+            font-size: 0.7rem;
+            color: #F0ECE466;
+            margin-top: 4px;
+        }
+
+        .result-pace {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .result-unit {
+            font-size: 0.7rem;
+            color: #F0ECE4aa;
+        }
+
+        /* History */
+        .history-section {
+            background: #111627;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #1a2035;
+            margin-bottom: 20px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .history-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            color: #F0ECE4aa;
+        }
+
+        .btn-clear {
+            background: none;
+            border: 1px solid #F0ECE433;
+            color: #F0ECE466;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .btn-clear:hover { border-color: #f87171; color: #f87171; }
+
+        .history-empty {
+            color: #F0ECE444;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #1a2035;
+        }
+
+        .history-item:last-child { border-bottom: none; }
+
+        .history-date {
+            font-size: 0.75rem;
+            color: #F0ECE466;
+        }
+
+        .history-km {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #BFD64B;
+        }
+
+        .history-km-unit {
+            font-size: 0.75rem;
+            color: #F0ECE4aa;
+            font-weight: 400;
+        }
+
+        .history-diff {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .history-diff.up { color: #4ade80; }
+        .history-diff.down { color: #f87171; }
+        .history-diff.same { color: #F0ECE466; }
+
+        /* Progress bar */
+        .progress-section {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .progress-section.show { display: block; }
+
+        .progress-card {
+            background: #111627;
+            border-radius: 16px;
+            padding: 20px 24px;
+            border: 1px solid #1a2035;
+        }
+
+        .progress-label {
+            font-size: 0.8rem;
+            color: #F0ECE4aa;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar-bg {
+            background: #0A0E1A;
+            border-radius: 8px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 8px;
+            background: #BFD64B;
+            transition: width 0.5s ease;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #BFD64B;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: #F0ECE466;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Pace table reference */
+        .info-toggle {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-info {
+            background: none;
+            border: 1px solid #1a2035;
+            color: #F0ECE466;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-info:hover { border-color: #F0ECE444; color: #F0ECE4aa; }
+
+        .pace-table {
+            display: none;
+            background: #111627;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #1a2035;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .pace-table.show { display: block; }
+
+        .pace-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        .pace-table th {
+            text-align: left;
+            padding: 8px 6px;
+            color: #F0ECE466;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.65rem;
+            border-bottom: 1px solid #1a2035;
+        }
+
+        .pace-table td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #0A0E1A;
+        }
+
+        .pace-table tr:last-child td { border-bottom: none; }
+
+        .tip {
+            background: #111627;
+            border-left: 3px solid #BFD64B;
+            border-radius: 0 12px 12px 0;
+            padding: 14px 18px;
+            font-size: 0.8rem;
+            color: #F0ECE4aa;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Running Pace Calculator</h1>
+        <p class="subtitle">Teste de 20 minutos — descobre os teus paces</p>
+
+        <!-- Input -->
+        <div class="input-section">
+            <label class="input-label">Distancia no teste de 20 minutos:</label>
+            <div class="input-row">
+                <input type="number" class="km-input" id="kmInput" placeholder="3.5" step="0.1" min="0.5" max="10" inputmode="decimal">
+                <span class="km-unit">km</span>
+            </div>
+            <button class="btn-calc" id="btnCalc">CALCULAR PACES</button>
+        </div>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <div class="result-card">
+                <div>
+                    <div class="result-type easy">EASY</div>
+                    <div class="result-desc">Consegues falar frases completas</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="result-pace" id="paceEasy">--</div>
+                    <div class="result-unit">min/km</div>
+                </div>
+            </div>
+            <div class="result-card">
+                <div>
+                    <div class="result-type tempo">TEMPO</div>
+                    <div class="result-desc">Desconfortavel mas sustentavel</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="result-pace" id="paceTempo">--</div>
+                    <div class="result-unit">min/km</div>
+                </div>
+            </div>
+            <div class="result-card">
+                <div>
+                    <div class="result-type interval">INTERVAL</div>
+                    <div class="result-desc">Esforco maximo, curta duracao</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="result-pace" id="paceInterval">--</div>
+                    <div class="result-unit">min/km</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-section" id="progressSection">
+            <div class="progress-card">
+                <div class="progress-label">
+                    <span>Evolucao</span>
+                    <span id="progressPercent">--</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat">
+                        <div class="stat-value" id="statFirst">--</div>
+                        <div class="stat-label">1.o Teste</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="statBest">--</div>
+                        <div class="stat-label">Melhor</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="statTests">--</div>
+                        <div class="stat-label">Testes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="history-section">
+            <div class="history-header">
+                <span class="history-title">Historico</span>
+                <button class="btn-clear" id="btnClear">Limpar</button>
+            </div>
+            <div id="historyList">
+                <div class="history-empty">Nenhum teste registado</div>
+            </div>
+        </div>
+
+        <!-- Info toggle -->
+        <div class="info-toggle">
+            <button class="btn-info" id="btnInfo">Ver tabela de referencia</button>
+        </div>
+
+        <!-- Reference table -->
+        <div class="pace-table" id="paceTable">
+            <table>
+                <thead>
+                    <tr>
+                        <th>20 min</th>
+                        <th>Easy</th>
+                        <th>Tempo</th>
+                        <th>Interval</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>~2.5 km</td>
+                        <td>9:00-9:30</td>
+                        <td>8:00</td>
+                        <td>7:15</td>
+                    </tr>
+                    <tr>
+                        <td>~3.0 km</td>
+                        <td>7:30-8:00</td>
+                        <td>6:40</td>
+                        <td>6:00</td>
+                    </tr>
+                    <tr>
+                        <td>~3.5 km</td>
+                        <td>6:30-7:00</td>
+                        <td>5:45</td>
+                        <td>5:10</td>
+                    </tr>
+                    <tr>
+                        <td>~4.0 km</td>
+                        <td>5:45-6:15</td>
+                        <td>5:00</td>
+                        <td>4:30</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Pace calculation based on the reference table (interpolated)
+        // Reference points: [km, easyMin, easyMax, tempo, interval] (all in seconds per km)
+        const REF = [
+            { km: 2.5, easyMin: 540, easyMax: 570, tempo: 480, interval: 435 },
+            { km: 3.0, easyMin: 450, easyMax: 480, tempo: 400, interval: 360 },
+            { km: 3.5, easyMin: 390, easyMax: 420, tempo: 345, interval: 310 },
+            { km: 4.0, easyMin: 345, easyMax: 375, tempo: 300, interval: 270 },
+        ];
+
+        function lerp(x, x0, x1, y0, y1) {
+            if (x1 === x0) return y0;
+            return y0 + (y1 - y0) * ((x - x0) / (x1 - x0));
+        }
+
+        function calcPaces(km) {
+            // Clamp to range, extrapolate slightly outside
+            let lower = REF[0];
+            let upper = REF[REF.length - 1];
+
+            for (let i = 0; i < REF.length - 1; i++) {
+                if (km >= REF[i].km && km <= REF[i + 1].km) {
+                    lower = REF[i];
+                    upper = REF[i + 1];
+                    break;
+                }
+            }
+
+            // If below minimum
+            if (km < REF[0].km) {
+                lower = REF[0];
+                upper = REF[1];
+            }
+            // If above maximum
+            if (km > REF[REF.length - 1].km) {
+                lower = REF[REF.length - 2];
+                upper = REF[REF.length - 1];
+            }
+
+            const easyMin = lerp(km, lower.km, upper.km, lower.easyMin, upper.easyMin);
+            const easyMax = lerp(km, lower.km, upper.km, lower.easyMax, upper.easyMax);
+            const tempo = lerp(km, lower.km, upper.km, lower.tempo, upper.tempo);
+            const interval = lerp(km, lower.km, upper.km, lower.interval, upper.interval);
+
+            return {
+                easy: (easyMin + easyMax) / 2,
+                tempo: tempo,
+                interval: interval
+            };
+        }
+
+        function secsToMinSec(totalSecs) {
+            totalSecs = Math.round(totalSecs);
+            const mins = Math.floor(totalSecs / 60);
+            const secs = totalSecs % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // LocalStorage
+        const STORAGE_KEY = 'running_pace_history';
+
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveHistory(history) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        }
+
+        function addEntry(km) {
+            const history = getHistory();
+            history.push({
+                date: new Date().toISOString(),
+                km: km
+            });
+            saveHistory(history);
+        }
+
+        function formatDate(isoStr) {
+            const d = new Date(isoStr);
+            const day = d.getDate().toString().padStart(2, '0');
+            const month = (d.getMonth() + 1).toString().padStart(2, '0');
+            const year = d.getFullYear();
+            const hours = d.getHours().toString().padStart(2, '0');
+            const mins = d.getMinutes().toString().padStart(2, '0');
+            return `${day}/${month}/${year} ${hours}:${mins}`;
+        }
+
+        function renderHistory() {
+            const history = getHistory();
+            const list = document.getElementById('historyList');
+            const progressSection = document.getElementById('progressSection');
+
+            if (history.length === 0) {
+                list.innerHTML = '<div class="history-empty">Nenhum teste registado</div>';
+                progressSection.classList.remove('show');
+                return;
+            }
+
+            // Show progress if 2+ entries
+            if (history.length >= 2) {
+                progressSection.classList.add('show');
+                const first = history[0].km;
+                const best = Math.max(...history.map(h => h.km));
+                const improvement = ((best - first) / first * 100);
+
+                document.getElementById('statFirst').textContent = first.toFixed(1);
+                document.getElementById('statBest').textContent = best.toFixed(1);
+                document.getElementById('statTests').textContent = history.length;
+
+                const pct = Math.min(Math.max(improvement, 0), 100);
+                document.getElementById('progressBar').style.width = pct + '%';
+                document.getElementById('progressPercent').textContent =
+                    improvement >= 0 ? `+${improvement.toFixed(1)}%` : `${improvement.toFixed(1)}%`;
+            } else {
+                progressSection.classList.remove('show');
+            }
+
+            // Render list (most recent first)
+            let html = '';
+            const sorted = [...history].reverse();
+            sorted.forEach((entry, idx) => {
+                const prevIdx = history.length - 1 - idx - 1;
+                let diffHtml = '';
+                if (prevIdx >= 0) {
+                    const diff = entry.km - history[prevIdx].km;
+                    if (diff > 0) {
+                        diffHtml = `<span class="history-diff up">+${diff.toFixed(1)} km</span>`;
+                    } else if (diff < 0) {
+                        diffHtml = `<span class="history-diff down">${diff.toFixed(1)} km</span>`;
+                    } else {
+                        diffHtml = `<span class="history-diff same">=</span>`;
+                    }
+                } else {
+                    diffHtml = `<span class="history-diff same">1.o teste</span>`;
+                }
+
+                html += `
+                    <div class="history-item">
+                        <div>
+                            <div class="history-date">${formatDate(entry.date)}</div>
+                            ${diffHtml}
+                        </div>
+                        <div class="history-km">${entry.km.toFixed(1)} <span class="history-km-unit">km</span></div>
+                    </div>
+                `;
+            });
+
+            list.innerHTML = html;
+        }
+
+        // Event listeners
+        document.getElementById('btnCalc').addEventListener('click', () => {
+            const input = document.getElementById('kmInput');
+            const km = parseFloat(input.value);
+
+            if (isNaN(km) || km < 0.5 || km > 10) {
+                input.style.borderColor = '#f87171';
+                setTimeout(() => input.style.borderColor = '#1a2035', 1500);
+                return;
+            }
+
+            const paces = calcPaces(km);
+
+            document.getElementById('paceEasy').textContent = secsToMinSec(paces.easy);
+            document.getElementById('paceTempo').textContent = secsToMinSec(paces.tempo);
+            document.getElementById('paceInterval').textContent = secsToMinSec(paces.interval);
+
+            document.getElementById('results').classList.add('show');
+
+            // Save to history
+            addEntry(km);
+            renderHistory();
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // Enter key
+        document.getElementById('kmInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('btnCalc').click();
+        });
+
+        // Clear history
+        document.getElementById('btnClear').addEventListener('click', () => {
+            if (confirm('Apagar todo o historico?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderHistory();
+                document.getElementById('results').classList.remove('show');
+            }
+        });
+
+        // Toggle reference table
+        document.getElementById('btnInfo').addEventListener('click', () => {
+            const table = document.getElementById('paceTable');
+            const btn = document.getElementById('btnInfo');
+            table.classList.toggle('show');
+            btn.textContent = table.classList.contains('show') ? 'Esconder tabela' : 'Ver tabela de referencia';
+        });
+
+        // Init
+        renderHistory();
+    </script>
+</body>
+</html>
