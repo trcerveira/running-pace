@@ -57,6 +57,37 @@
             gap: 12px;
         }
 
+        .name-input {
+            width: 100%;
+            background: #0A0E1A;
+            border: 2px solid #1a2035;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #F0ECE4;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .name-input:focus { border-color: #BFD64B; }
+
+        .name-input::placeholder {
+            color: #F0ECE444;
+            font-weight: 400;
+        }
+
+        .greeting {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #BFD64B;
+            margin-bottom: 6px;
+            display: none;
+        }
+
+        .greeting.show { display: block; }
+
         .km-input {
             flex: 1;
             background: #0A0E1A;
@@ -364,13 +395,19 @@
 
         <!-- Input -->
         <div class="input-section">
-            <label class="input-label">Distancia no teste de 20 minutos:</label>
+            <label class="input-label">O teu nome:</label>
+            <input type="text" class="name-input" id="nameInput" placeholder="Ex: Joao" maxlength="30">
+
+            <label class="input-label" style="margin-top: 16px;">Distancia no teste de 20 minutos:</label>
             <div class="input-row">
                 <input type="number" class="km-input" id="kmInput" placeholder="3.5" step="0.1" min="0.5" max="10" inputmode="decimal">
                 <span class="km-unit">km</span>
             </div>
             <button class="btn-calc" id="btnCalc">CALCULAR PACES</button>
         </div>
+
+        <!-- Greeting -->
+        <div class="greeting" id="greeting"></div>
 
         <!-- Results -->
         <div class="results" id="results">
@@ -550,6 +587,7 @@
 
         // LocalStorage
         const STORAGE_KEY = 'running_pace_history';
+        const NAME_KEY = 'running_pace_name';
 
         function getHistory() {
             try {
@@ -563,11 +601,12 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
         }
 
-        function addEntry(km) {
+        function addEntry(km, name) {
             const history = getHistory();
             history.push({
                 date: new Date().toISOString(),
-                km: km
+                km: km,
+                name: name
             });
             saveHistory(history);
         }
@@ -648,7 +687,15 @@
         // Event listeners
         document.getElementById('btnCalc').addEventListener('click', () => {
             const input = document.getElementById('kmInput');
+            const nameInput = document.getElementById('nameInput');
             const km = parseFloat(input.value);
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                nameInput.style.borderColor = '#f87171';
+                setTimeout(() => nameInput.style.borderColor = '#1a2035', 1500);
+                return;
+            }
 
             if (isNaN(km) || km < 0.5 || km > 10) {
                 input.style.borderColor = '#f87171';
@@ -656,7 +703,15 @@
                 return;
             }
 
+            // Save name
+            localStorage.setItem(NAME_KEY, name);
+
             const paces = calcPaces(km);
+
+            // Show greeting
+            const greeting = document.getElementById('greeting');
+            greeting.textContent = `${name}, estes sao os teus paces:`;
+            greeting.classList.add('show');
 
             document.getElementById('paceEasy').textContent = secsToMinSec(paces.easy);
             document.getElementById('paceTempo').textContent = secsToMinSec(paces.tempo);
@@ -665,7 +720,7 @@
             document.getElementById('results').classList.add('show');
 
             // Save to history
-            addEntry(km);
+            addEntry(km, name);
             renderHistory();
 
             // Scroll to results
@@ -694,7 +749,11 @@
             btn.textContent = table.classList.contains('show') ? 'Esconder tabela' : 'Ver tabela de referencia';
         });
 
-        // Init
+        // Init — load saved name
+        const savedName = localStorage.getItem(NAME_KEY);
+        if (savedName) {
+            document.getElementById('nameInput').value = savedName;
+        }
         renderHistory();
     </script>
 </body>
