@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Running Pace Calculator</title>
+    <title>Running Pace Calculator — VDOT</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -24,7 +24,7 @@
             font-size: 1.6rem;
             font-weight: 700;
             text-align: center;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             letter-spacing: -0.5px;
         }
 
@@ -32,22 +32,50 @@
             text-align: center;
             color: #F0ECE4aa;
             font-size: 0.85rem;
-            margin-bottom: 32px;
+            margin-bottom: 8px;
         }
 
-        /* Input Section */
-        .input-section {
+        .badge {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .badge span {
+            display: inline-block;
+            background: #BFD64B22;
+            color: #BFD64B;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid #BFD64B44;
+        }
+
+        /* Sections */
+        .section {
             background: #111627;
             border-radius: 16px;
             padding: 24px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             border: 1px solid #1a2035;
         }
 
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            color: #F0ECE4aa;
+            margin-bottom: 16px;
+        }
+
+        /* Input Section */
         .input-label {
             font-size: 0.85rem;
             color: #F0ECE4aa;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             display: block;
         }
 
@@ -57,7 +85,7 @@
             gap: 12px;
         }
 
-        .name-input {
+        .name-input, .km-input {
             width: 100%;
             background: #0A0E1A;
             border: 2px solid #1a2035;
@@ -70,48 +98,21 @@
             transition: border-color 0.2s;
         }
 
-        .name-input:focus { border-color: #BFD64B; }
-
-        .name-input::placeholder {
-            color: #F0ECE444;
-            font-weight: 400;
-        }
-
-        .greeting {
-            text-align: center;
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #BFD64B;
-            margin-bottom: 6px;
-            display: none;
-        }
-
-        .greeting.show { display: block; }
-
         .km-input {
-            flex: 1;
-            background: #0A0E1A;
-            border: 2px solid #1a2035;
-            border-radius: 12px;
-            padding: 16px 20px;
             font-size: 2rem;
             font-weight: 700;
-            color: #F0ECE4;
             text-align: center;
-            outline: none;
-            transition: border-color 0.2s;
-            width: 100%;
+            padding: 16px 20px;
         }
 
-        .km-input:focus {
-            border-color: #BFD64B;
-        }
+        .name-input:focus, .km-input:focus { border-color: #BFD64B; }
 
-        .km-input::placeholder {
+        .name-input::placeholder, .km-input::placeholder {
             color: #F0ECE444;
-            font-size: 1.2rem;
             font-weight: 400;
         }
+
+        .km-input::placeholder { font-size: 1.2rem; }
 
         .km-unit {
             font-size: 1.1rem;
@@ -137,19 +138,64 @@
         .btn-calc:hover { opacity: 0.9; }
         .btn-calc:active { transform: scale(0.98); }
 
-        /* Results */
-        .results {
+        /* Greeting */
+        .greeting {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #BFD64B;
+            margin-bottom: 6px;
             display: none;
-            margin-bottom: 20px;
         }
 
+        .greeting.show { display: block; }
+
+        /* VDOT Score */
+        .vdot-display {
+            display: none;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .vdot-display.show { display: block; }
+
+        .vdot-score-container {
+            background: #111627;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #BFD64B44;
+        }
+
+        .vdot-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #F0ECE4aa;
+            margin-bottom: 4px;
+        }
+
+        .vdot-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #BFD64B;
+            line-height: 1;
+        }
+
+        .vdot-level {
+            font-size: 0.8rem;
+            color: #F0ECE4aa;
+            margin-top: 6px;
+        }
+
+        /* Results — 5 Zones */
+        .results { display: none; margin-bottom: 16px; }
         .results.show { display: block; }
 
         .result-card {
             background: #111627;
             border-radius: 16px;
-            padding: 20px 24px;
-            margin-bottom: 12px;
+            padding: 18px 22px;
+            margin-bottom: 10px;
             border: 1px solid #1a2035;
             display: flex;
             justify-content: space-between;
@@ -157,41 +203,127 @@
         }
 
         .result-type {
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 1.5px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .result-type.easy { color: #4ade80; }
+        .result-type.marathon { color: #60a5fa; }
         .result-type.tempo { color: #facc15; }
-        .result-type.interval { color: #f87171; }
+        .result-type.interval { color: #fb923c; }
+        .result-type.repetition { color: #f87171; }
 
         .result-desc {
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             color: #F0ECE466;
-            margin-top: 4px;
+            margin-top: 3px;
+            max-width: 180px;
         }
 
         .result-pace {
-            font-size: 1.8rem;
+            font-size: 1.7rem;
             font-weight: 700;
         }
 
         .result-unit {
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             color: #F0ECE4aa;
         }
 
-        /* History */
-        .history-section {
-            background: #111627;
-            border-radius: 16px;
-            padding: 24px;
-            border: 1px solid #1a2035;
-            margin-bottom: 20px;
+        .result-pct {
+            font-size: 0.6rem;
+            color: #F0ECE444;
+            margin-top: 2px;
         }
 
+        /* Race Predictions */
+        .predictions { display: none; }
+        .predictions.show { display: block; }
+
+        .pred-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .pred-card {
+            background: #0A0E1A;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #1a2035;
+        }
+
+        .pred-distance {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #F0ECE4aa;
+            margin-bottom: 6px;
+        }
+
+        .pred-time {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #BFD64B;
+        }
+
+        .pred-pace {
+            font-size: 0.65rem;
+            color: #F0ECE466;
+            margin-top: 4px;
+        }
+
+        /* Progress */
+        .progress-section { display: none; }
+        .progress-section.show { display: block; }
+
+        .progress-label {
+            font-size: 0.8rem;
+            color: #F0ECE4aa;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar-bg {
+            background: #0A0E1A;
+            border-radius: 8px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 8px;
+            background: #BFD64B;
+            transition: width 0.5s ease;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .stat { text-align: center; }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #BFD64B;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            color: #F0ECE466;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* History */
         .history-header {
             display: flex;
             justify-content: space-between;
@@ -200,7 +332,7 @@
         }
 
         .history-title {
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 1.5px;
             font-weight: 600;
@@ -237,24 +369,29 @@
         .history-item:last-child { border-bottom: none; }
 
         .history-date {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: #F0ECE466;
         }
 
         .history-km {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: 700;
             color: #BFD64B;
         }
 
         .history-km-unit {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: #F0ECE4aa;
             font-weight: 400;
         }
 
+        .history-vdot {
+            font-size: 0.7rem;
+            color: #F0ECE466;
+        }
+
         .history-diff {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 600;
         }
 
@@ -262,71 +399,8 @@
         .history-diff.down { color: #f87171; }
         .history-diff.same { color: #F0ECE466; }
 
-        /* Progress bar */
-        .progress-section {
-            display: none;
-            margin-bottom: 20px;
-        }
-
-        .progress-section.show { display: block; }
-
-        .progress-card {
-            background: #111627;
-            border-radius: 16px;
-            padding: 20px 24px;
-            border: 1px solid #1a2035;
-        }
-
-        .progress-label {
-            font-size: 0.8rem;
-            color: #F0ECE4aa;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .progress-bar-bg {
-            background: #0A0E1A;
-            border-radius: 8px;
-            height: 8px;
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            border-radius: 8px;
-            background: #BFD64B;
-            transition: width 0.5s ease;
-        }
-
-        .progress-stats {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 12px;
-        }
-
-        .stat {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #BFD64B;
-        }
-
-        .stat-label {
-            font-size: 0.65rem;
-            color: #F0ECE466;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Pace table reference */
-        .info-toggle {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+        /* Toggles */
+        .info-toggle { text-align: center; margin-bottom: 16px; }
 
         .btn-info {
             background: none;
@@ -341,41 +415,35 @@
 
         .btn-info:hover { border-color: #F0ECE444; color: #F0ECE4aa; }
 
-        .pace-table {
-            display: none;
-            background: #111627;
-            border-radius: 16px;
-            padding: 20px;
-            border: 1px solid #1a2035;
-            margin-bottom: 20px;
-            overflow-x: auto;
-        }
+        /* VDOT Reference Table */
+        .vdot-table { display: none; }
+        .vdot-table.show { display: block; }
 
-        .pace-table.show { display: block; }
-
-        .pace-table table {
+        .vdot-table table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
         }
 
-        .pace-table th {
+        .vdot-table th {
             text-align: left;
-            padding: 8px 6px;
+            padding: 8px 4px;
             color: #F0ECE466;
             text-transform: uppercase;
             letter-spacing: 1px;
-            font-size: 0.65rem;
+            font-size: 0.6rem;
             border-bottom: 1px solid #1a2035;
         }
 
-        .pace-table td {
-            padding: 8px 6px;
+        .vdot-table td {
+            padding: 7px 4px;
             border-bottom: 1px solid #0A0E1A;
         }
 
-        .pace-table tr:last-child td { border-bottom: none; }
+        .vdot-table tr:last-child td { border-bottom: none; }
+        .vdot-table tr.highlight td { color: #BFD64B; font-weight: 600; }
 
+        /* Tip */
         .tip {
             background: #111627;
             border-left: 3px solid #BFD64B;
@@ -384,70 +452,183 @@
             font-size: 0.8rem;
             color: #F0ECE4aa;
             line-height: 1.5;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            font-size: 0.65rem;
+            color: #F0ECE433;
+        }
+
+        .footer a { color: #F0ECE466; text-decoration: none; }
+
+        /* Unit toggle */
+        .unit-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 16px;
+        }
+
+        .unit-btn {
+            background: #0A0E1A;
+            border: 1px solid #1a2035;
+            color: #F0ECE466;
+            padding: 6px 16px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        .unit-btn:first-child { border-radius: 8px 0 0 8px; }
+        .unit-btn:last-child { border-radius: 0 8px 8px 0; }
+
+        .unit-btn.active {
+            background: #BFD64B;
+            color: #0A0E1A;
+            border-color: #BFD64B;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Running Pace Calculator</h1>
-        <p class="subtitle">Teste de 20 minutos — descobre os teus paces</p>
+        <p class="subtitle">Teste de 20 minutos — formula VDOT de Jack Daniels</p>
+        <div class="badge"><span>Daniels-Gilbert Formula</span></div>
 
         <!-- Input -->
-        <div class="input-section">
+        <div class="section">
             <label class="input-label">O teu nome:</label>
             <input type="text" class="name-input" id="nameInput" placeholder="Ex: Joao" maxlength="30">
 
-            <label class="input-label" style="margin-top: 16px;">Distancia no teste de 20 minutos:</label>
+            <label class="input-label" style="margin-top: 16px;">Distancia maxima em 20 minutos:</label>
             <div class="input-row">
                 <input type="number" class="km-input" id="kmInput" placeholder="3.5" step="0.1" min="0.5" max="10" inputmode="decimal">
                 <span class="km-unit">km</span>
             </div>
-            <button class="btn-calc" id="btnCalc">CALCULAR PACES</button>
+            <button class="btn-calc" id="btnCalc">CALCULAR VDOT + PACES</button>
         </div>
 
         <!-- Greeting -->
         <div class="greeting" id="greeting"></div>
 
-        <!-- Results -->
+        <!-- VDOT Score -->
+        <div class="vdot-display" id="vdotDisplay">
+            <div class="vdot-score-container">
+                <div class="vdot-label">O teu VDOT</div>
+                <div class="vdot-number" id="vdotNumber">--</div>
+                <div class="vdot-level" id="vdotLevel">--</div>
+            </div>
+        </div>
+
+        <!-- Unit Toggle -->
+        <div class="unit-toggle" id="unitToggle" style="display: none;">
+            <button class="unit-btn active" data-unit="km">min/km</button>
+            <button class="unit-btn" data-unit="mi">min/mile</button>
+        </div>
+
+        <!-- Training Zones — 5 zones -->
         <div class="results" id="results">
             <div class="result-card">
                 <div>
                     <div class="result-type easy">EASY</div>
-                    <div class="result-desc">Consegues falar frases completas</div>
+                    <div class="result-desc">Base aerobica. Consegues falar frases completas.</div>
                 </div>
                 <div style="text-align: right;">
                     <div class="result-pace" id="paceEasy">--</div>
-                    <div class="result-unit">min/km</div>
+                    <div class="result-unit" id="unitEasy">min/km</div>
+                    <div class="result-pct">59-74% vVO2max</div>
                 </div>
             </div>
             <div class="result-card">
                 <div>
-                    <div class="result-type tempo">TEMPO</div>
-                    <div class="result-desc">Desconfortavel mas sustentavel</div>
+                    <div class="result-type marathon">MARATHON</div>
+                    <div class="result-desc">Endurance especifica. Sustentavel 2-3 horas.</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="result-pace" id="paceMarathon">--</div>
+                    <div class="result-unit" id="unitMarathon">min/km</div>
+                    <div class="result-pct">75-84% vVO2max</div>
+                </div>
+            </div>
+            <div class="result-card">
+                <div>
+                    <div class="result-type tempo">THRESHOLD</div>
+                    <div class="result-desc">Limiar lactico. Sustentavel 40-60 min.</div>
                 </div>
                 <div style="text-align: right;">
                     <div class="result-pace" id="paceTempo">--</div>
-                    <div class="result-unit">min/km</div>
+                    <div class="result-unit" id="unitTempo">min/km</div>
+                    <div class="result-pct">83-88% vVO2max</div>
                 </div>
             </div>
             <div class="result-card">
                 <div>
                     <div class="result-type interval">INTERVAL</div>
-                    <div class="result-desc">Esforco maximo, curta duracao</div>
+                    <div class="result-desc">VO2max. Repeticoes 3-5 min.</div>
                 </div>
                 <div style="text-align: right;">
                     <div class="result-pace" id="paceInterval">--</div>
-                    <div class="result-unit">min/km</div>
+                    <div class="result-unit" id="unitInterval">min/km</div>
+                    <div class="result-pct">95-100% vVO2max</div>
+                </div>
+            </div>
+            <div class="result-card">
+                <div>
+                    <div class="result-type repetition">REPETITION</div>
+                    <div class="result-desc">Velocidade + economia. Reps &lt;90 seg.</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="result-pace" id="paceRep">--</div>
+                    <div class="result-unit" id="unitRep">min/km</div>
+                    <div class="result-pct">105-115% vVO2max</div>
                 </div>
             </div>
         </div>
 
+        <!-- Race Predictions -->
+        <div class="predictions" id="predictions">
+            <div class="section">
+                <div class="section-title">Predicoes de corrida</div>
+                <div class="pred-grid">
+                    <div class="pred-card">
+                        <div class="pred-distance">5K</div>
+                        <div class="pred-time" id="pred5k">--</div>
+                        <div class="pred-pace" id="pred5kPace">--</div>
+                    </div>
+                    <div class="pred-card">
+                        <div class="pred-distance">10K</div>
+                        <div class="pred-time" id="pred10k">--</div>
+                        <div class="pred-pace" id="pred10kPace">--</div>
+                    </div>
+                    <div class="pred-card">
+                        <div class="pred-distance">Meia-Maratona</div>
+                        <div class="pred-time" id="predHalf">--</div>
+                        <div class="pred-pace" id="predHalfPace">--</div>
+                    </div>
+                    <div class="pred-card">
+                        <div class="pred-distance">Maratona</div>
+                        <div class="pred-time" id="predFull">--</div>
+                        <div class="pred-pace" id="predFullPace">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tip -->
+        <div class="tip" id="tip" style="display: none;">
+            Refaz este teste a cada 4-6 semanas para ajustar os teus paces. O VDOT sobe com treino consistente.
+        </div>
+
         <!-- Progress -->
         <div class="progress-section" id="progressSection">
-            <div class="progress-card">
+            <div class="section">
                 <div class="progress-label">
-                    <span>Evolucao</span>
+                    <span>Evolucao VDOT</span>
                     <span id="progressPercent">--</span>
                 </div>
                 <div class="progress-bar-bg">
@@ -456,7 +637,7 @@
                 <div class="progress-stats">
                     <div class="stat">
                         <div class="stat-value" id="statFirst">--</div>
-                        <div class="stat-label">1.o Teste</div>
+                        <div class="stat-label">1.o VDOT</div>
                     </div>
                     <div class="stat">
                         <div class="stat-value" id="statBest">--</div>
@@ -471,7 +652,7 @@
         </div>
 
         <!-- History -->
-        <div class="history-section">
+        <div class="section">
             <div class="history-header">
                 <span class="history-title">Historico</span>
                 <button class="btn-clear" id="btnClear">Limpar</button>
@@ -481,116 +662,241 @@
             </div>
         </div>
 
-        <!-- Info toggle -->
+        <!-- Reference toggle -->
         <div class="info-toggle">
-            <button class="btn-info" id="btnInfo">Ver tabela de referencia</button>
+            <button class="btn-info" id="btnInfo">Ver tabela VDOT</button>
         </div>
 
-        <!-- Reference table -->
-        <div class="pace-table" id="paceTable">
+        <!-- VDOT Reference Table -->
+        <div class="vdot-table section" id="vdotTable">
             <table>
                 <thead>
                     <tr>
-                        <th>20 min</th>
+                        <th>VDOT</th>
+                        <th>20min</th>
                         <th>Easy</th>
                         <th>Tempo</th>
-                        <th>Interval</th>
+                        <th>5K</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>~2.5 km</td>
-                        <td>9:00-9:30</td>
-                        <td>8:00</td>
-                        <td>7:15</td>
-                    </tr>
-                    <tr>
-                        <td>~3.0 km</td>
-                        <td>7:30-8:00</td>
-                        <td>6:40</td>
-                        <td>6:00</td>
-                    </tr>
-                    <tr>
-                        <td>~3.5 km</td>
-                        <td>6:30-7:00</td>
-                        <td>5:45</td>
-                        <td>5:10</td>
-                    </tr>
-                    <tr>
-                        <td>~4.0 km</td>
-                        <td>5:45-6:15</td>
-                        <td>5:00</td>
-                        <td>4:30</td>
-                    </tr>
-                </tbody>
+                <tbody id="refTableBody"></tbody>
             </table>
+        </div>
+
+        <div class="footer">
+            Based on Jack Daniels' VDOT Running Formula<br>
+            <a href="#">Method 25</a> — 25 minutes. That's it.
         </div>
     </div>
 
     <script>
-        // Pace calculation based on the reference table (interpolated)
-        // Reference points: [km, easyMin, easyMax, tempo, interval] (all in seconds per km)
-        const REF = [
-            { km: 2.5, easyMin: 540, easyMax: 570, tempo: 480, interval: 435 },
-            { km: 3.0, easyMin: 450, easyMax: 480, tempo: 400, interval: 360 },
-            { km: 3.5, easyMin: 390, easyMax: 420, tempo: 345, interval: 310 },
-            { km: 4.0, easyMin: 345, easyMax: 375, tempo: 300, interval: 270 },
-        ];
+        // =====================================================
+        // VDOT ENGINE — Daniels-Gilbert Formula
+        // =====================================================
 
-        function lerp(x, x0, x1, y0, y1) {
-            if (x1 === x0) return y0;
-            return y0 + (y1 - y0) * ((x - x0) / (x1 - x0));
+        // Calculate oxygen cost at a given velocity (ml/kg/min)
+        // V = velocity in meters per minute
+        function oxygenCost(V) {
+            return -4.60 + 0.182258 * V + 0.000104 * V * V;
         }
 
-        function calcPaces(km) {
-            // Clamp to range, extrapolate slightly outside
-            let lower = REF[0];
-            let upper = REF[REF.length - 1];
+        // Calculate fraction of VO2max sustainable for given duration
+        // T = duration in minutes
+        function vo2maxFraction(T) {
+            return 0.8 + 0.1894393 * Math.exp(-0.012778 * T)
+                       + 0.2989558 * Math.exp(-0.1932605 * T);
+        }
 
-            for (let i = 0; i < REF.length - 1; i++) {
-                if (km >= REF[i].km && km <= REF[i + 1].km) {
-                    lower = REF[i];
-                    upper = REF[i + 1];
-                    break;
-                }
+        // Calculate VDOT from distance (meters) and time (minutes)
+        function calculateVDOT(distanceMeters, timeMinutes) {
+            const V = distanceMeters / timeMinutes;
+            const vo2 = oxygenCost(V);
+            const fraction = vo2maxFraction(timeMinutes);
+            return vo2 / fraction;
+        }
+
+        // Reverse: given VDOT and a race distance, predict the time
+        // Uses Newton's method to solve for T
+        function predictTime(vdot, distanceMeters) {
+            // Initial guess based on simple estimation
+            let T = distanceMeters / 200; // rough starting guess
+
+            for (let i = 0; i < 50; i++) {
+                const V = distanceMeters / T;
+                const vo2 = oxygenCost(V);
+                const fraction = vo2maxFraction(T);
+                const currentVdot = vo2 / fraction;
+
+                // If VDOT matches, we found T
+                const error = currentVdot - vdot;
+                if (Math.abs(error) < 0.001) break;
+
+                // Adjust T: higher VDOT means faster, so decrease T
+                T += error * 0.4;
+
+                // Safety bounds
+                if (T < 1) T = 1;
+                if (T > 600) T = 600;
             }
 
-            // If below minimum
-            if (km < REF[0].km) {
-                lower = REF[0];
-                upper = REF[1];
-            }
-            // If above maximum
-            if (km > REF[REF.length - 1].km) {
-                lower = REF[REF.length - 2];
-                upper = REF[REF.length - 1];
-            }
+            return T;
+        }
 
-            const easyMin = lerp(km, lower.km, upper.km, lower.easyMin, upper.easyMin);
-            const easyMax = lerp(km, lower.km, upper.km, lower.easyMax, upper.easyMax);
-            const tempo = lerp(km, lower.km, upper.km, lower.tempo, upper.tempo);
-            const interval = lerp(km, lower.km, upper.km, lower.interval, upper.interval);
+        // Calculate velocity at a given % of vVO2max
+        // Returns meters per minute
+        function velocityAtPercent(vdot, percent) {
+            // vVO2max velocity: solve oxygenCost(V) = VDOT
+            // VDOT = -4.60 + 0.182258*V + 0.000104*V^2
+            // 0.000104*V^2 + 0.182258*V + (-4.60 - VDOT) = 0
+            const a = 0.000104;
+            const b = 0.182258;
+            const c = -4.60 - vdot;
+            const discriminant = b * b - 4 * a * c;
+            const vVO2max = (-b + Math.sqrt(discriminant)) / (2 * a);
+
+            return vVO2max * (percent / 100);
+        }
+
+        // Convert velocity (m/min) to pace (seconds per km)
+        function velocityToPacePerKm(vMetersPerMin) {
+            if (vMetersPerMin <= 0) return 999;
+            return (1000 / vMetersPerMin) * 60;
+        }
+
+        // Convert pace per km to pace per mile
+        function paceKmToMile(secsPerKm) {
+            return secsPerKm * 1.609344;
+        }
+
+        // =====================================================
+        // TRAINING ZONES — Based on Jack Daniels methodology
+        // =====================================================
+
+        function calculateTrainingPaces(vdot) {
+            // Easy: 59-74% vVO2max (use midpoints for display)
+            const easySlowV = velocityAtPercent(vdot, 59);
+            const easyFastV = velocityAtPercent(vdot, 74);
+            const easyPaceSlow = velocityToPacePerKm(easySlowV);
+            const easyPaceFast = velocityToPacePerKm(easyFastV);
+
+            // Marathon: 75-84% vVO2max
+            const marathonSlowV = velocityAtPercent(vdot, 75);
+            const marathonFastV = velocityAtPercent(vdot, 84);
+            const marathonPaceSlow = velocityToPacePerKm(marathonSlowV);
+            const marathonPaceFast = velocityToPacePerKm(marathonFastV);
+
+            // Threshold: 83-88% vVO2max
+            const tempoSlowV = velocityAtPercent(vdot, 83);
+            const tempoFastV = velocityAtPercent(vdot, 88);
+            const tempoPaceSlow = velocityToPacePerKm(tempoSlowV);
+            const tempoPaceFast = velocityToPacePerKm(tempoFastV);
+
+            // Interval: 95-100% vVO2max
+            const intervalSlowV = velocityAtPercent(vdot, 95);
+            const intervalFastV = velocityAtPercent(vdot, 100);
+            const intervalPaceSlow = velocityToPacePerKm(intervalSlowV);
+            const intervalPaceFast = velocityToPacePerKm(intervalFastV);
+
+            // Repetition: 105-115% vVO2max (extra speed)
+            const repSlowV = velocityAtPercent(vdot, 105);
+            const repFastV = velocityAtPercent(vdot, 115);
+            const repPaceSlow = velocityToPacePerKm(repSlowV);
+            const repPaceFast = velocityToPacePerKm(repFastV);
 
             return {
-                easy: (easyMin + easyMax) / 2,
-                tempo: tempo,
-                interval: interval
+                easy: { slow: easyPaceSlow, fast: easyPaceFast },
+                marathon: { slow: marathonPaceSlow, fast: marathonPaceFast },
+                tempo: { slow: tempoPaceSlow, fast: tempoPaceFast },
+                interval: { slow: intervalPaceSlow, fast: intervalPaceFast },
+                rep: { slow: repPaceSlow, fast: repPaceFast }
             };
         }
 
+        // =====================================================
+        // RACE PREDICTIONS
+        // =====================================================
+
+        function calculatePredictions(vdot) {
+            const races = [
+                { id: '5k', distance: 5000, name: '5K' },
+                { id: '10k', distance: 10000, name: '10K' },
+                { id: 'half', distance: 21097.5, name: 'Meia' },
+                { id: 'full', distance: 42195, name: 'Maratona' }
+            ];
+
+            return races.map(race => {
+                const timeMin = predictTime(vdot, race.distance);
+                const pacePerKm = (timeMin * 60) / (race.distance / 1000);
+                return {
+                    ...race,
+                    timeMinutes: timeMin,
+                    paceSecsPerKm: pacePerKm
+                };
+            });
+        }
+
+        // =====================================================
+        // VDOT LEVEL CLASSIFICATION
+        // =====================================================
+
+        function getVdotLevel(vdot) {
+            if (vdot >= 76) return 'Classe Mundial';
+            if (vdot >= 66) return 'Elite';
+            if (vdot >= 56) return 'Avancado';
+            if (vdot >= 46) return 'Amador Competitivo';
+            if (vdot >= 36) return 'Recreativo';
+            return 'Iniciante';
+        }
+
+        // =====================================================
+        // FORMATTING HELPERS
+        // =====================================================
+
         function secsToMinSec(totalSecs) {
             totalSecs = Math.round(totalSecs);
+            if (totalSecs < 0) totalSecs = 0;
             const mins = Math.floor(totalSecs / 60);
             const secs = totalSecs % 60;
             return `${mins}:${secs.toString().padStart(2, '0')}`;
         }
 
-        // LocalStorage
-        const STORAGE_KEY = 'running_pace_history';
+        function minutesToHMS(totalMinutes) {
+            const totalSecs = Math.round(totalMinutes * 60);
+            const hours = Math.floor(totalSecs / 3600);
+            const mins = Math.floor((totalSecs % 3600) / 60);
+            const secs = totalSecs % 60;
+            if (hours > 0) {
+                return `${hours}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function formatPaceRange(zone, unit) {
+            if (unit === 'mi') {
+                return secsToMinSec(paceKmToMile(zone.fast)) + ' - ' + secsToMinSec(paceKmToMile(zone.slow));
+            }
+            return secsToMinSec(zone.fast) + ' - ' + secsToMinSec(zone.slow);
+        }
+
+        // =====================================================
+        // LOCAL STORAGE
+        // =====================================================
+
+        const STORAGE_KEY = 'running_pace_history_v2';
         const NAME_KEY = 'running_pace_name';
 
         function getHistory() {
             try {
+                // Migrate v1 data if exists
+                const v1 = localStorage.getItem('running_pace_history');
+                if (v1 && !localStorage.getItem(STORAGE_KEY)) {
+                    const old = JSON.parse(v1);
+                    const migrated = old.map(entry => ({
+                        ...entry,
+                        vdot: calculateVDOT(entry.km * 1000, 20)
+                    }));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+                }
                 return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
             } catch {
                 return [];
@@ -601,12 +907,13 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
         }
 
-        function addEntry(km, name) {
+        function addEntry(km, name, vdot) {
             const history = getHistory();
             history.push({
                 date: new Date().toISOString(),
                 km: km,
-                name: name
+                name: name,
+                vdot: Math.round(vdot * 10) / 10
             });
             saveHistory(history);
         }
@@ -621,6 +928,76 @@
             return `${day}/${month}/${year} ${hours}:${mins}`;
         }
 
+        // =====================================================
+        // RENDER FUNCTIONS
+        // =====================================================
+
+        let currentPaces = null;
+        let currentPredictions = null;
+        let currentUnit = 'km';
+
+        function renderResults(vdot, paces, predictions) {
+            currentPaces = paces;
+            currentPredictions = predictions;
+
+            // VDOT score
+            document.getElementById('vdotNumber').textContent = vdot.toFixed(1);
+            document.getElementById('vdotLevel').textContent = getVdotLevel(vdot);
+            document.getElementById('vdotDisplay').classList.add('show');
+
+            // Unit toggle
+            document.getElementById('unitToggle').style.display = 'flex';
+
+            // Training zones
+            updatePaceDisplay();
+
+            document.getElementById('results').classList.add('show');
+
+            // Predictions
+            updatePredictionDisplay();
+            document.getElementById('predictions').classList.add('show');
+
+            // Tip
+            document.getElementById('tip').style.display = 'block';
+        }
+
+        function updatePaceDisplay() {
+            const unit = currentUnit;
+            const paces = currentPaces;
+            if (!paces) return;
+
+            const unitLabel = unit === 'km' ? 'min/km' : 'min/mi';
+
+            document.getElementById('paceEasy').textContent = formatPaceRange(paces.easy, unit);
+            document.getElementById('paceMarathon').textContent = formatPaceRange(paces.marathon, unit);
+            document.getElementById('paceTempo').textContent = formatPaceRange(paces.tempo, unit);
+            document.getElementById('paceInterval').textContent = formatPaceRange(paces.interval, unit);
+            document.getElementById('paceRep').textContent = formatPaceRange(paces.rep, unit);
+
+            document.getElementById('unitEasy').textContent = unitLabel;
+            document.getElementById('unitMarathon').textContent = unitLabel;
+            document.getElementById('unitTempo').textContent = unitLabel;
+            document.getElementById('unitInterval').textContent = unitLabel;
+            document.getElementById('unitRep').textContent = unitLabel;
+        }
+
+        function updatePredictionDisplay() {
+            if (!currentPredictions) return;
+            currentPredictions.forEach(race => {
+                document.getElementById('pred' + capitalize(race.id)).textContent = minutesToHMS(race.timeMinutes);
+                const paceDisplay = currentUnit === 'km'
+                    ? secsToMinSec(race.paceSecsPerKm) + ' /km'
+                    : secsToMinSec(paceKmToMile(race.paceSecsPerKm)) + ' /mi';
+                document.getElementById('pred' + capitalize(race.id) + 'Pace').textContent = paceDisplay;
+            });
+        }
+
+        function capitalize(str) {
+            // Map IDs
+            const map = { '5k': '5k', '10k': '10k', 'half': 'Half', 'full': 'Full' };
+            return map[str] || str;
+        }
+
         function renderHistory() {
             const history = getHistory();
             const list = document.getElementById('historyList');
@@ -632,15 +1009,15 @@
                 return;
             }
 
-            // Show progress if 2+ entries
+            // Progress section (VDOT evolution)
             if (history.length >= 2) {
                 progressSection.classList.add('show');
-                const first = history[0].km;
-                const best = Math.max(...history.map(h => h.km));
-                const improvement = ((best - first) / first * 100);
+                const firstVdot = history[0].vdot || 0;
+                const bestVdot = Math.max(...history.map(h => h.vdot || 0));
+                const improvement = firstVdot > 0 ? ((bestVdot - firstVdot) / firstVdot * 100) : 0;
 
-                document.getElementById('statFirst').textContent = first.toFixed(1);
-                document.getElementById('statBest').textContent = best.toFixed(1);
+                document.getElementById('statFirst').textContent = (history[0].vdot || 0).toFixed(1);
+                document.getElementById('statBest').textContent = bestVdot.toFixed(1);
                 document.getElementById('statTests').textContent = history.length;
 
                 const pct = Math.min(Math.max(improvement, 0), 100);
@@ -651,7 +1028,7 @@
                 progressSection.classList.remove('show');
             }
 
-            // Render list (most recent first)
+            // Render history list
             let html = '';
             const sorted = [...history].reverse();
             sorted.forEach((entry, idx) => {
@@ -674,6 +1051,7 @@
                     <div class="history-item">
                         <div>
                             <div class="history-date">${formatDate(entry.date)}</div>
+                            <div class="history-vdot">VDOT ${(entry.vdot || 0).toFixed(1)}</div>
                             ${diffHtml}
                         </div>
                         <div class="history-km">${entry.km.toFixed(1)} <span class="history-km-unit">km</span></div>
@@ -684,7 +1062,41 @@
             list.innerHTML = html;
         }
 
-        // Event listeners
+        // Build reference table
+        function buildRefTable(highlightVdot) {
+            const vdots = [25, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 55, 60, 65, 70];
+            const tbody = document.getElementById('refTableBody');
+            let html = '';
+
+            vdots.forEach(v => {
+                const dist20 = velocityAtPercent(v, 100) * 20 / 1000; // km in 20 min at vVO2max (approximate)
+                // More accurate: predict how far at ~95% effort in 20 min
+                const approxV = velocityAtPercent(v, 95);
+                const km20 = (approxV * 20) / 1000;
+
+                const paces = calculateTrainingPaces(v);
+                const time5k = predictTime(v, 5000);
+
+                const isHighlight = highlightVdot && Math.abs(v - highlightVdot) <= 2;
+
+                html += `
+                    <tr ${isHighlight ? 'class="highlight"' : ''}>
+                        <td>${v}</td>
+                        <td>${km20.toFixed(1)} km</td>
+                        <td>${secsToMinSec(paces.easy.fast)}</td>
+                        <td>${secsToMinSec(paces.tempo.fast)}</td>
+                        <td>${minutesToHMS(time5k)}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // =====================================================
+        // EVENT LISTENERS
+        // =====================================================
+
         document.getElementById('btnCalc').addEventListener('click', () => {
             const input = document.getElementById('kmInput');
             const nameInput = document.getElementById('nameInput');
@@ -703,33 +1115,52 @@
                 return;
             }
 
-            // Save name
             localStorage.setItem(NAME_KEY, name);
 
-            const paces = calcPaces(km);
+            // VDOT calculation
+            const distanceMeters = km * 1000;
+            const timeMinutes = 20;
+            const vdot = calculateVDOT(distanceMeters, timeMinutes);
 
-            // Show greeting
+            // Training paces
+            const paces = calculateTrainingPaces(vdot);
+
+            // Race predictions
+            const predictions = calculatePredictions(vdot);
+
+            // Greeting
             const greeting = document.getElementById('greeting');
-            greeting.textContent = `${name}, estes sao os teus paces:`;
+            greeting.textContent = `${name}, aqui estao os teus resultados:`;
             greeting.classList.add('show');
 
-            document.getElementById('paceEasy').textContent = secsToMinSec(paces.easy);
-            document.getElementById('paceTempo').textContent = secsToMinSec(paces.tempo);
-            document.getElementById('paceInterval').textContent = secsToMinSec(paces.interval);
+            // Render
+            renderResults(vdot, paces, predictions);
 
-            document.getElementById('results').classList.add('show');
-
-            // Save to history
-            addEntry(km, name);
+            // Save
+            addEntry(km, name, vdot);
             renderHistory();
 
-            // Scroll to results
-            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Update reference table
+            buildRefTable(vdot);
+
+            // Scroll
+            document.getElementById('vdotDisplay').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
         // Enter key
         document.getElementById('kmInput').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') document.getElementById('btnCalc').click();
+        });
+
+        // Unit toggle
+        document.querySelectorAll('.unit-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentUnit = btn.dataset.unit;
+                updatePaceDisplay();
+                updatePredictionDisplay();
+            });
         });
 
         // Clear history
@@ -738,23 +1169,31 @@
                 localStorage.removeItem(STORAGE_KEY);
                 renderHistory();
                 document.getElementById('results').classList.remove('show');
+                document.getElementById('vdotDisplay').classList.remove('show');
+                document.getElementById('predictions').classList.remove('show');
+                document.getElementById('unitToggle').style.display = 'none';
+                document.getElementById('tip').style.display = 'none';
             }
         });
 
-        // Toggle reference table
+        // Toggle VDOT table
         document.getElementById('btnInfo').addEventListener('click', () => {
-            const table = document.getElementById('paceTable');
+            const table = document.getElementById('vdotTable');
             const btn = document.getElementById('btnInfo');
             table.classList.toggle('show');
-            btn.textContent = table.classList.contains('show') ? 'Esconder tabela' : 'Ver tabela de referencia';
+            btn.textContent = table.classList.contains('show') ? 'Esconder tabela VDOT' : 'Ver tabela VDOT';
         });
 
-        // Init — load saved name
+        // =====================================================
+        // INIT
+        // =====================================================
+
         const savedName = localStorage.getItem(NAME_KEY);
         if (savedName) {
             document.getElementById('nameInput').value = savedName;
         }
         renderHistory();
+        buildRefTable(null);
     </script>
 </body>
 </html>
